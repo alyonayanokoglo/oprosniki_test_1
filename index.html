@@ -465,26 +465,24 @@
         showStatus('Отправка данных...', 'sending');
 
         try {
-            const response = await fetch(GOOGLE_SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors', // важно для Google Apps Script
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData)
-            });
+    const response = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+            'Content-Type': 'text/plain',  // ← БЫЛО application/json, СТАЛО text/plain
+        },
+        body: JSON.stringify(formData)
+    });
 
-            // При mode: 'no-cors' ответ opaque, но данные отправляются
-            // Показываем успех
-            formView.style.display = 'none';
-            successView.style.display = 'block';
+    formView.style.display = 'none';
+    successView.style.display = 'block';
 
-        } catch (error) {
-            console.error('Ошибка:', error);
-            showStatus('Ошибка отправки. Попробуйте ещё раз.', 'error');
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Отправить отзыв';
-        }
+} catch (error) {
+    console.error('Ошибка:', error);
+    showStatus('Ошибка отправки. Попробуйте ещё раз.', 'error');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Отправить отзыв';
+}
     });
 
     function showStatus(text, type) {
