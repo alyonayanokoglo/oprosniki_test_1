@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обратная связь</title>
+    <style>
+        /* ═══════════════════════════════════════
+           СБРОС И БАЗОВЫЕ СТИЛИ
+           ═══════════════════════════════════════ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #0f0f1a;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(88, 60, 255, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(131, 56, 236, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(58, 134, 255, 0.08) 0%, transparent 50%);
+        }
+
+        /* ═══════════════════════════════════════
+           КОНТЕЙНЕР ФОРМЫ
+           ═══════════════════════════════════════ */
+        .form-container {
+            width: 100%;
+            max-width: 520px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 48px 40px;
+            box-shadow:
+                0 4px 24px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg,
+                transparent,
+                rgba(88, 60, 255, 0.5),
+                rgba(131, 56, 236, 0.5),
+                transparent
+            );
+        }
+
+        /* ═══════════════════════════════════════
+           ЗАГОЛОВОК
+           ═══════════════════════════════════════ */
+        .form-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .form-header .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .form-header h1 {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .form-header p {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* ═══════════════════════════════════════
+           ПОЛЯ ФОРМЫ
+           ═══════════════════════════════════════ */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: rgba(88, 60, 255, 0.5);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 0 3px rgba(88, 60, 255, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='rgba(255,255,255,0.4)' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+
+        .form-group select option {
+            background: #1a1a2e;
+            color: #ffffff;
+        }
+
+        /* ═══════════════════════════════════════
+           РЕЙТИНГ (ЗВЁЗДЫ)
+           ═══════════════════════════════════════ */
+        .rating-group {
+            display: flex;
+            gap: 8px;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+
+        .rating-group input {
+            display: none;
+        }
+
+        .rating-group label {
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: none;
+            margin-bottom: 0;
+            color: rgba(255, 255, 255, 0.15);
+            letter-spacing: 0;
+        }
+
+        .rating-group label:hover,
+        .rating-group label:hover ~ label,
+        .rating-group input:checked ~ label {
+            color: #fbbf24;
+            transform: scale(1.1);
+        }
+
+        /* ═══════════════════════════════════════
+           КНОПКА
+           ═══════════════════════════════════════ */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #583cff, #8338ec);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.3px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(88, 60, 255, 0.35);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ═══════════════════════════════════════
+           СТАТУС
+           ═══════════════════════════════════════ */
+        .status-message {
+            text-align: center;
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .status-message.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.15);
+        }
+
+        .status-message.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+
+        .status-message.sending {
+            display: block;
+            background: rgba(88, 60, 255, 0.1);
+            color: #a78bfa;
+            border: 1px solid rgba(88, 60, 255, 0.15);
+        }
+
+        /* ═══════════════════════════════════════
+           ЭКРАН УСПЕХА
+           ═══════════════════════════════════════ */
+        .success-screen {
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success-screen .checkmark {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .success-screen h2 {
+            color: #ffffff;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .success-screen p {
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 30px;
+        }
+
+        .reset-btn {
+            padding: 12px 32px;
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        /* ═══════════════════════════════════════
+           АНИМАЦИИ
+           ═══════════════════════════════════════ */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ═══════════════════════════════════════
+           АДАПТИВ
+           ═══════════════════════════════════════ */
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 32px 24px;
+                border-radius: 20px;
+            }
+
+            .form-header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <!-- Форма -->
+    <div id="formView">
+        <div class="form-header">
+            <span class="icon">💬</span>
+            <h1>Обратная связь</h1>
+            <p>Будем рады вашему мнению — это поможет нам стать лучше</p>
+        </div>
+
+        <form id="feedbackForm">
+            <div class="form-group">
+                <label for="name">Имя</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Как вас зовут?"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="your@email.com"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="category">Категория</label>
+                <select id="category" name="category" required>
+                    <option value="" disabled selected>Выберите тему</option>
+                    <option value="Предложение">💡 Предложение</option>
+                    <option value="Баг">🐛 Баг / Ошибка</option>
+                    <option value="Вопрос">❓ Вопрос</option>
+                    <option value="Благодарность">🙏 Благодарность</option>
+                    <option value="Другое">📎 Другое</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Оценка</label>
+                <div class="rating-group">
+                    <input type="radio" id="star5" name="rating" value="5">
+                    <label for="star5">★</label>
+                    <input type="radio" id="star4" name="rating" value="4">
+                    <label for="star4">★</label>
+                    <input type="radio" id="star3" name="rating" value="3" checked>
+                    <label for="star3">★</label>
+                    <input type="radio" id="star2" name="rating" value="2">
+                    <label for="star2">★</label>
+                    <input type="radio" id="star1" name="rating" value="1">
+                    <label for="star1">★</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Сообщение</label>
+                <textarea
+                    id="message"
+                    name="message"
+                    placeholder="Расскажите подробнее..."
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                Отправить отзыв
+            </button>
+
+            <div id="statusMessage" class="status-message"></div>
+        </form>
+    </div>
+
+    <!-- Экран успеха -->
+    <div id="successView" class="success-screen">
+        <span class="checkmark">✅</span>
+        <h2>Спасибо!</h2>
+        <p>Ваш отзыв успешно отправлен.<br>Мы обязательно его прочитаем.</p>
+        <button class="reset-btn" onclick="resetForm()">Отправить ещё</button>
+    </div>
+</div>
+
+<script>
+    // ╔══════════════════════════════════════════╗
+    // ║  ВСТАВЬ СЮДА СВОЙ URL ИЗ APPS SCRIPT   ║
+    // ╚══════════════════════════════════════════╝
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz_ZJ-e398yyEVYbYuHTK5C6C5o7y5i22J1vWmdpZ-AwnLslwMgBa13tyP6EijZd3pS/exec';
+
+
+    const form = document.getElementById('feedbackForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusMessage = document.getElementById('statusMessage');
+    const formView = document.getElementById('formView');
+    const successView = document.getElementById('successView');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Собираем данные
+        const formData = {
+            name: document.getElementById('name').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            category: document.getElementById('category').value,
+            rating: document.querySelector('input[name="rating"]:checked')?.value || '3',
+            message: document.getElementById('message').value.trim()
+        };
+
+        // Валидация
+        if (!formData.name || !formData.email || !formData.message) {
+            showStatus('Заполните все обязательные поля', 'error');
+            return;
+        }
+
+        // Отправляем
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner"></span> Отправляем...';
+        showStatus('Отправка данных...', 'sending');
+
+        try {
+            const response = await fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // важно для Google Apps Script
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+
+            // При mode: 'no-cors' ответ opaque, но данные отправляются
+            // Показываем успех
+            formView.style.display = 'none';
+            successView.style.display = 'block';
+
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showStatus('Ошибка отправки. Попробуйте ещё раз.', 'error');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Отправить отзыв';
+        }
+    });
+
+    function showStatus(text, type) {
+        statusMessage.textContent = text;
+        statusMessage.className = 'status-message ' + type;
+    }
+
+    function resetForm() {
+        form.reset();
+        formView.style.display = 'block';
+        successView.style.display = 'none';
+        statusMessage.className = 'status-message';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Отправить отзыв';
+    }
+</script>
+
+</body>
+</html>
